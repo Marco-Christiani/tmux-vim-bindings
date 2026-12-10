@@ -24,13 +24,12 @@ main() {
     #tmux unbind-key -a
 
     # <Alt+a> as prefix
-    tmux set-option -g prefix M-a
+    # tmux set-option -g prefix M-a
 
     ### Generic Hotkeys
 
     # <C-s> as prefix
     tmux bind-key C-s       send-prefix
-
 
     # <Alt+r> reload tmux config (source-file ~/.tmux.conf)
     tmux bind-key -n M-r    run-shell ' \
@@ -55,11 +54,12 @@ main() {
     ### Session Hotkeys
     ###
     # <Alt+e> list sessions
-    tmux bind-key -n M-e    choose-session
+    # disable as this conflicts with fish's equivalent of C-x C-e
+    # tmux bind-key -n M-e    choose-session
     tmux bind-key e choose-session
 
     # <Alt+t> rename session
-    tmux bind-key -n M-t  command-prompt -I \#S "rename-session '%%'"
+    # tmux bind-key -n M-t  command-prompt -I \#S "rename-session '%%'"
     tmux bind-key t   command-prompt -I \#S "rename-session '%%'"
 
     ### Window Hotkeys
@@ -135,11 +135,11 @@ main() {
     # <Alt+h/l> pane left/right
     # tmux bind-key -n M-h   select-pane -L
     # tmux bind-key -n M-l   select-pane -R
-    
+
     # prefix+j/k pane up/down (use Alt-j/k in vim)
     tmux bind-key -T prefix j   select-pane -D
     tmux bind-key -T prefix k   select-pane -U
-    
+
     # prefix+l/h pane right/left for continuity
     tmux bind-key -T prefix l   select-pane -R
     tmux bind-key -T prefix h   select-pane -L
@@ -154,14 +154,31 @@ main() {
     tmux bind-key -r -T prefix 'Down'   resize-pane -D 5
     tmux bind-key -n M-'Up'             resize-pane -U 5
     tmux bind-key -r -T prefix 'Up'     resize-pane -U 5
-    
+
     # <Alt+z> Toggle zoom pane
     tmux bind-key -nr M-z resize-pane -Z
 
+    # disable as this conflicts with fish's prev argument cycling (M-.) which I need since !$ isnt a thing in fish.
     # <Alt+.> swap pane backward
-    tmux bind-key -n M-"."   swap-pane -D
+    # tmux bind-key -n M-"."   swap-pane -D
     # <Alt+,> swap pane forward
-    tmux bind-key -n M-","   swap-pane -U
+    # tmux bind-key -n M-","   swap-pane -U
+    # <Alt+C+.> swap pane backward
+    #
+    # tmux bind-key -n M-"."   swap-pane -D
+    # <Alt+,> swap pane forward
+    # tmux bind-key -n M-","   swap-pane -U
 
+    # custom key table so we can get chord-like behavior
+    tmux bind-key -n M-/ switch-client -T pane-swap-table
+
+    # down/next
+    tmux bind-key -T pane-swap-table Down \
+      swap-pane -D \;\
+      switch-client -T root
+    # up/prev
+    tmux bind-key -T pane-swap-table Up \
+      swap-pane -U \;\
+      switch-client -T root
 }
 main
